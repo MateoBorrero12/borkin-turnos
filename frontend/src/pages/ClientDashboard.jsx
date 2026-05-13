@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 
 function ClientDashboard() {
-  const user = JSON.parse(localStorage.getItem("user"));
+const user = JSON.parse(localStorage.getItem("user"));
 
-    const [services, setServices] = useState([]);
-    const [appointments, setAppointments] = useState([]);
+const [services, setServices] = useState([]);
+const [appointments, setAppointments] = useState([]);
 
 const [formData, setFormData] = useState({
     service_id: "",
@@ -14,29 +14,30 @@ const [formData, setFormData] = useState({
     notes: "",
 });
 
-    const [message, setMessage] = useState("");
-    const [error, setError] = useState("");
-    const [loadingServices, setLoadingServices] = useState(false);
-    const [loadingAppointments, setLoadingAppointments] = useState(false);
-    const [creatingAppointment, setCreatingAppointment] = useState(false);
+const [message, setMessage] = useState("");
+const [error, setError] = useState("");
+const [loadingServices, setLoadingServices] = useState(false);
+const [loadingAppointments, setLoadingAppointments] = useState(false);
+const [creatingAppointment, setCreatingAppointment] = useState(false);
 
 const fetchServices = async () => {
-    try {
+try {
     setLoadingServices(true);
     setError("");
 
-    const response = await api.get("/services");
+    const response = await api.get("/services", {
+        params: {
+        active: "true",
+    },
+    });
 
-    const activeServices = response.data.services.filter(
-        (service) =>
-            service.active === true ||
-            service.active === "true" ||
-            service.active === "t"
-);
-
-    setServices(activeServices);
+    setServices(response.data.services || []);
 } catch (error) {
-    setError("Error al cargar los servicios");
+    console.error("Error cargando servicios:", error);
+
+    setError(
+        error.response?.data?.message || "Error al cargar los servicios"
+    );
 } finally {
     setLoadingServices(false);
 }
@@ -45,16 +46,25 @@ const fetchServices = async () => {
 const fetchMyAppointments = async () => {
     try {
         setLoadingAppointments(true);
+        setError("");
 
         const response = await api.get("/appointments/my");
 
-        setAppointments(response.data.appointments);
+        setAppointments(response.data.appointments || []);
     } catch (error) {
-        setError("Error al cargar tus turnos");
+        console.error("Error cargando turnos:", error);
+        setError(
+        error.response?.data?.message || "Error al cargar tus turnos"
+    );
     } finally {
         setLoadingAppointments(false);
     }
 };
+
+useEffect(() => {
+    fetchServices();
+    fetchMyAppointments();
+}, []);
 
 useEffect(() => {
     if (!message && !error) return;
@@ -98,9 +108,9 @@ const handleCreateAppointment = async (e) => {
         notes: "",
     });
 
-        fetchMyAppointments();
+    fetchMyAppointments();
     } catch (error) {
-    setError(
+        setError(
         error.response?.data?.message || "Error al reservar el turno"
     );
     } finally {
@@ -125,7 +135,7 @@ const handleCancelAppointment = async (appointmentId) => {
 
         fetchMyAppointments();
     } catch (error) {
-    setError(
+        setError(
         error.response?.data?.message || "Error al cancelar el turno"
     );
     }
@@ -151,29 +161,29 @@ const getStatusClass = (status) => {
 
 return (
     <main className="page">
-    <section className="page-header">
-        <p className="section-tag">Cliente</p>
+        <section className="page-header">
+            <p className="section-tag">Cliente</p>
 
-        <h1>Mis turnos</h1>
+            <h1>Panel de reservas</h1>
 
-        <p>
-            Hola {user?.name}, desde acá podés ver los servicios disponibles,
-            reservar nuevos turnos y consultar tus reservas.
-        </p>
-    </section>
+            <p>
+                Hola {user?.name}, desde acá podés ver los servicios disponibles,
+                reservar nuevos turnos y consultar tus reservas.
+            </p>
+        </section>
 
-    {(message || error) && (
-        <div className={error ? "alert alert-error" : "alert alert-success"}>
-            {error || message}
-        </div>
-    )}
+        {(message || error) && (
+            <div className={error ? "alert alert-error" : "alert alert-success"}>
+                {error || message}
+            </div>
+        )}
 
-    <section className="dashboard-grid">
-        <article className="panel-card">
+        <section className="dashboard-grid">
+            <article className="panel-card">
             <div className="panel-header">
-            <div>
-                <p className="section-tag">Reservas</p>
-                <h2>Reservar turno</h2>
+                <div>
+                    <p className="section-tag">Reservas</p>
+                    <h2>Reservar turno</h2>
                 </div>
             </div>
 
@@ -186,9 +196,9 @@ return (
                     value={formData.service_id}
                     onChange={handleChange}
                 >
-                <option value="">Seleccionar servicio</option>
+                    <option value="">Seleccionar servicio</option>
 
-                {services.map((service) => (
+                    {services.map((service) => (
                     <option key={service.id} value={service.id}>
                         {service.name} - ${service.price} -{" "}
                         {service.duration_minutes} min
@@ -198,25 +208,25 @@ return (
             </div>
 
             <div className="form-row">
-            <div className="form-group">
-                <label>Fecha</label>
+                <div className="form-group">
+                    <label>Fecha</label>
 
-                <input
-                    type="date"
-                    name="appointment_date"
-                    value={formData.appointment_date}
-                    onChange={handleChange}
-                />
-            </div>
+                    <input
+                        type="date"
+                        name="appointment_date"
+                        value={formData.appointment_date}
+                        onChange={handleChange}
+                    />
+                </div>
 
-            <div className="form-group">
-                <label>Horario</label>
+                <div className="form-group">
+                    <label>Horario</label>
 
-                <select
-                    name="appointment_time"
-                    value={formData.appointment_time}
-                    onChange={handleChange}
-                >
+                    <select
+                        name="appointment_time"
+                        value={formData.appointment_time}
+                        onChange={handleChange}
+                    >
                         <option value="">Seleccionar horario</option>
                         <option value="09:00">09:00</option>
                         <option value="09:30">09:30</option>
@@ -251,25 +261,32 @@ return (
                 />
             </div>
 
-                <button className="btn btn-primary full-btn" disabled={creatingAppointment}>
-                    {creatingAppointment ? "Reservando..." : "Reservar turno"}
-                </button>
+            <button
+                className="btn btn-primary full-btn"
+                disabled={creatingAppointment}
+            >
+                {creatingAppointment ? "Reservando..." : "Reservar turno"}
+            </button>
             </form>
         </article>
 
         <article className="panel-card">
-        <div className="panel-header">
-            <div>
-                <p className="section-tag">Servicios</p>
-                <h2>Servicios disponibles</h2>
-            </div>
-        </div>
+            <div className="panel-header">
+                <div>
+                    <p className="section-tag">Servicios</p>
+                    <h2>Servicios disponibles</h2>
+                </div>
 
-            {loadingServices ? (
-                <p className="muted-text">Cargando servicios...</p>
-            ) : services.length === 0 ? (
-                <p className="muted-text">No hay servicios disponibles.</p>
-            ) : (
+                <button className="btn btn-secondary" onClick={fetchServices}>
+                    Actualizar
+                </button>
+            </div>
+
+        {loadingServices ? (
+            <p className="muted-text">Cargando servicios...</p>
+        ) : services.length === 0 ? (
+            <p className="muted-text">No hay servicios disponibles.</p>
+        ) : (
             <div className="services-list">
                 {services.map((service) => (
                 <div className="service-item" key={service.id}>
@@ -278,14 +295,14 @@ return (
                         <p>{service.description || "Sin descripción"}</p>
                     </div>
 
-                    <div className="service-meta">
-                            <span>${service.price}</span>
-                            <span>{service.duration_minutes} min</span>
-                    </div>
-                    </div>
-                ))}
+                <div className="service-meta">
+                    <span>${service.price}</span>
+                    <span>{service.duration_minutes} min</span>
                 </div>
-            )}
+                </div>
+            ))}
+            </div>
+        )}
         </article>
     </section>
 
@@ -301,26 +318,26 @@ return (
             </button>
         </div>
 
-            {loadingAppointments ? (
-                <p className="muted-text">Cargando turnos...</p>
-            ) : appointments.length === 0 ? (
-                <p className="muted-text">Todavía no tenés turnos reservados.</p>
-            ) : (
+        {loadingAppointments ? (
+            <p className="muted-text">Cargando turnos...</p>
+        ) : appointments.length === 0 ? (
+            <p className="muted-text">Todavía no tenés turnos reservados.</p>
+        ) : (
             <div className="appointments-list">
-                {appointments.map((appointment) => (
+            {appointments.map((appointment) => (
                 <article className="appointment-card" key={appointment.id}>
-                <div>
-                    <h3>{appointment.service_name}</h3>
+                    <div>
+                        <h3>{appointment.service_name}</h3>
 
-                    <p>
+                        <p>
                             {formatDate(appointment.appointment_date)} -{" "}
                             {formatTime(appointment.appointment_time)}
-                    </p>
+                        </p>
 
                     {appointment.notes && (
-                        <p className="appointment-notes">
-                            Nota: {appointment.notes}
-                        </p>
+                    <p className="appointment-notes">
+                        Nota: {appointment.notes}
+                    </p>
                     )}
                 </div>
 
@@ -332,20 +349,20 @@ return (
                     {appointment.status !== "cancelado" &&
                     appointment.status !== "finalizado" && (
                         <button
-                                className="btn btn-danger"
-                                onClick={() =>
+                            className="btn btn-danger"
+                            onClick={() =>
                             handleCancelAppointment(appointment.id)
-                            }
+                        }
                         >
                             Cancelar
                         </button>
                     )}
                 </div>
-                </article>
+            </article>
             ))}
-            </div>
-            )}
-        </section>
+        </div>
+        )}
+    </section>
     </main>
 );
 }

@@ -2,11 +2,31 @@ import pool from "../config/db.js";
 
 export const getServices = async (req, res) => {
   try {
-    const result = await pool.query(
-      `SELECT id, name, description, price, duration_minutes, active, created_at
+    const { active } = req.query;
+
+    const values = [];
+
+    let query = `
+      SELECT id, name, description, price, duration_minutes, active, created_at
       FROM services
-      ORDER BY id ASC`
-    );
+      WHERE 1 = 1
+    `;
+
+    if (active === "true") {
+      values.push(true);
+      query += ` AND active = $${values.length}`;
+    }
+
+    if (active === "false") {
+      values.push(false);
+      query += ` AND active = $${values.length}`;
+    }
+
+    query += `
+      ORDER BY id ASC
+    `;
+
+    const result = await pool.query(query, values);
 
     res.json({
       services: result.rows,
