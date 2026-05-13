@@ -4,8 +4,8 @@ export const getServices = async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT id, name, description, price, duration_minutes, active, created_at
-       FROM services
-       ORDER BY id ASC`
+      FROM services
+      ORDER BY id ASC`
     );
 
     res.json({
@@ -26,8 +26,8 @@ export const getServiceById = async (req, res) => {
 
     const result = await pool.query(
       `SELECT id, name, description, price, duration_minutes, active, created_at
-       FROM services
-       WHERE id = $1`,
+      FROM services
+      WHERE id = $1`,
       [id]
     );
 
@@ -72,9 +72,9 @@ export const createService = async (req, res) => {
     }
 
     const result = await pool.query(
-      `INSERT INTO services (name, description, price, duration_minutes, active)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, name, description, price, duration_minutes, active, created_at`,
+        `INSERT INTO services (name, description, price, duration_minutes, active)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING id, name, description, price, duration_minutes, active, created_at`,
       [
         name.trim(),
         description ? description.trim() : "",
@@ -132,14 +132,14 @@ export const updateService = async (req, res) => {
     }
 
     const result = await pool.query(
-      `UPDATE services
-       SET name = $1,
-           description = $2,
-           price = $3,
-           duration_minutes = $4,
-           active = $5
-       WHERE id = $6
-       RETURNING id, name, description, price, duration_minutes, active, created_at`,
+        `UPDATE services
+        SET name = $1,
+        description = $2,
+        price = $3,
+        duration_minutes = $4,
+        active = $5
+        WHERE id = $6
+        RETURNING id, name, description, price, duration_minutes, active, created_at`,
       [
         name.trim(),
         description ? description.trim() : "",
@@ -182,11 +182,11 @@ export const toggleServiceStatus = async (req, res) => {
     const newStatus = !currentStatus;
 
     const result = await pool.query(
-      `UPDATE services
-       SET active = $1
-       WHERE id = $2
-       RETURNING id, name, description, price, duration_minutes, active, created_at`,
-      [newStatus, id]
+        `UPDATE services
+        SET active = $1
+        WHERE id = $2
+        RETURNING id, name, description, price, duration_minutes, active, created_at`,
+        [newStatus, id]
     );
 
     res.json({

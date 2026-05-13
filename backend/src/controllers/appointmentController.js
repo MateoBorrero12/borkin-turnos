@@ -45,11 +45,11 @@ export const createAppointment = async (req, res) => {
     }
 
     const duplicatedAppointment = await pool.query(
-      `SELECT id
-       FROM appointments
-       WHERE appointment_date = $1
-       AND appointment_time = $2
-       AND status IN ('pendiente', 'confirmado')`,
+        `SELECT id
+        FROM appointments
+        WHERE appointment_date = $1
+        AND appointment_time = $2
+        AND status IN ('pendiente', 'confirmado')`,
       [appointment_date, appointment_time]
     );
 
@@ -60,10 +60,10 @@ export const createAppointment = async (req, res) => {
     }
 
     const result = await pool.query(
-      `INSERT INTO appointments 
-       (user_id, service_id, appointment_date, appointment_time, status, notes)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING 
+        `INSERT INTO appointments 
+        (user_id, service_id, appointment_date, appointment_time, status, notes)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING 
         id, 
         user_id, 
         service_id, 
@@ -243,10 +243,10 @@ export const updateAppointmentStatus = async (req, res) => {
     }
 
     const result = await pool.query(
-      `UPDATE appointments
-       SET status = $1
-       WHERE id = $2
-       RETURNING 
+        `UPDATE appointments
+        SET status = $1
+        WHERE id = $2
+        RETURNING 
         id, 
         user_id, 
         service_id, 
