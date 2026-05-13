@@ -22,20 +22,24 @@ const [formData, setFormData] = useState({
 
 const fetchServices = async () => {
     try {
-        setLoadingServices(true);
+    setLoadingServices(true);
+    setError("");
 
-        const response = await api.get("/services");
+    const response = await api.get("/services");
 
     const activeServices = response.data.services.filter(
-        (service) => service.active
-    );
+        (service) =>
+            service.active === true ||
+            service.active === "true" ||
+            service.active === "t"
+);
 
-        setServices(activeServices);
-    } catch (error) {
-        setError("Error al cargar los servicios");
-    } finally {
-        setLoadingServices(false);
-    }
+    setServices(activeServices);
+} catch (error) {
+    setError("Error al cargar los servicios");
+} finally {
+    setLoadingServices(false);
+}
 };
 
 const fetchMyAppointments = async () => {
