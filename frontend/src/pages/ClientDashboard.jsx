@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 
 function ClientDashboard() {
-    const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user"));
 
     const [services, setServices] = useState([]);
     const [appointments, setAppointments] = useState([]);
