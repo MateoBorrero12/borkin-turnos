@@ -14,6 +14,7 @@ const PORT = process.env.PORT || 4000;
 
 const allowedOrigins = [
   "http://localhost:5173",
+  "https://borkin-turnos.vercel.app",
   process.env.FRONTEND_URL,
 ];
 
@@ -23,6 +24,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
+        console.log("Origen bloqueado por CORS:", origin);
         callback(new Error("No permitido por CORS"));
       }
     },
