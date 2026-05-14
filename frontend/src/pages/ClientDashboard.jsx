@@ -142,13 +142,13 @@ const handleCancelAppointment = async (appointmentId) => {
 };
 
 const formatDate = (dateValue) => {
-    const date = new Date(dateValue);
+    if (!dateValue) return "";
 
-    return date.toLocaleDateString("es-AR", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    });
+    const dateString = String(dateValue).split("T")[0];
+
+    const [year, month, day] = dateString.split("-");
+
+    return `${day}/${month}/${year}`;
 };
 
 const formatTime = (timeValue) => {
